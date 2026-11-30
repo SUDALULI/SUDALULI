@@ -1,0 +1,82 @@
+#game .game-card {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: clamp(22px, 4vw, 40px);
+    overflow: hidden;
+    border: 1px solid #283757;
+    border-radius: 18px;
+    background:
+        radial-gradient(circle, #c0ceff33 1px, transparent 1.5px) right top / 29px 29px,
+        radial-gradient(ellipse at top right, #30356b, transparent 68%),
+        #121b32;
+    color: #f3f6ff;
+    box-shadow: 0 12px 30px #111b3220;
+}
+
+#game .game-intro h3 {
+    font-size: clamp(1.65rem, 4vw, 2.5rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+}
+
+#game .game-intro p {
+    max-width: 54ch;
+    margin: 12px 0 22px;
+    color: #d7e0f4;
+    font-size: 1rem;
+}
+
+#game .game-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+#game .game-actions :is(button, a) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px clamp(12px, 2vw, 18px);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+#game .game-actions [hidden] { display: none; }
+
+#game .game-toggle {
+    background-color: #b9d2ff;
+    color: #101d37;
+    cursor: pointer;
+}
+
+#game .game-toggle:hover { background-color: #dce9ff; }
+
+#game .game-actions .game-standalone {
+    border-color: #8293bb;
+    background-color: #121b32;
+    color: #e2ebff;
+}
+
+#game .game-standalone:hover {
+    border-color: #c0d2fb;
+    background-color: #283757;
+}
+
+#game .game-actions :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+#game .game-screen iframe {
+    display: block;
+    width: 100%;
+    height: clamp(310px, calc(38vw + 160px), 520px);
+    margin-top: 16px;
+    border: 1px solid #546485;
+    border-radius: 12px;
+    background: #0c1020;
+}

@@ -4,6 +4,8 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="assets/lab-game.css" rel="stylesheet"/>
+<script src="assets/lab-game.js" defer></script>
 <title>LULI Research Group - Soochow University</title>
 <style>
         /* ==================== 全局与基础设置 ==================== */
@@ -305,6 +307,7 @@
 <a href="#research">Research</a>
 <a href="#publications">Publications</a>
 <a href="#recruitment">Recruitment</a>
+<a href="#game">Lab Game</a>
 <a href="#contact">Contact</a>
 </div>
 <div aria-label="Language selection" class="language-switch" role="group"><a aria-current="page" href="index.html" hreflang="en" lang="en">English</a><a href="zh.html" hreflang="zh-CN" lang="zh-CN">中文</a></div></div>
@@ -584,6 +587,20 @@
 <div class="recruit-box">
 <h4>💡 Undergraduate Interns</h4>
 <p>We warmly welcome undergraduate students interested in research to join our lab early. Our focus includes embodied intelligence, UAV and robot perception, vision-language navigation, and robotic manipulation skills.</p>
+</div>
+</section>
+<section class="container" id="game" aria-labelledby="game-title">
+<h2 class="section-title" id="game-title">Lab Game</h2>
+<div class="game-card">
+<div class="game-intro">
+<h3>Research Breakthrough</h3>
+<p>Pilot your ship through research obstacles, collect glowing ACCEPTs, and try to beat your high score.</p>
+</div>
+<div class="game-actions">
+<button class="game-toggle" type="button" aria-expanded="false" aria-controls="game-screen" data-close-label="Close game" hidden>Play here</button>
+<a class="game-standalone" href="games/research-breakthrough-standalone/research-breakthrough/index.html" target="_blank" rel="noopener">Open in new tab</a>
+</div>
+<div class="game-screen" id="game-screen" data-game-title="Research Breakthrough game" hidden></div>
 </div>
 </section>
 <!-- 联系方式独立成一个单独的模块 (Contact) -->
