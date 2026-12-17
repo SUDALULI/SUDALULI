@@ -1,0 +1,98 @@
+#game :is(.software-card, .game-card) {
+    max-width: 900px;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid #263c56;
+    border-radius: 14px;
+    background: #101e33;
+    color: #f5f8ff;
+    box-shadow: 0 8px 24px #142f4a14;
+}
+
+#game .software-card {
+    --cover-image: url('uav-noise-map-cover.jpg');
+    margin-bottom: 16px;
+}
+
+#game .game-card { --cover-image: url('research-breakthrough-cover.jpg'); }
+
+#game .feature-cover {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    min-height: 220px;
+    padding: clamp(22px, 4vw, 36px);
+}
+
+#game .feature-cover::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 0 34%;
+    background-image:
+        linear-gradient(90deg, #101e33, #101e3330 64%),
+        var(--cover-image);
+    background-size: cover;
+    background-position: center;
+}
+
+#game :is(.software-copy, .game-intro) { width: min(100%, 420px); }
+
+#game .feature-cover h3 {
+    font-size: clamp(1.4rem, 3vw, 1.85rem);
+    line-height: 1.2;
+}
+
+#game .feature-cover p {
+    margin: 10px 0 16px;
+    color: #d5e2f4;
+    font-size: 1rem;
+}
+
+#game .feature-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+#game .feature-actions :is(button, a) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 15px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: #c5ddff;
+    color: #132945;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.94rem;
+    font-weight: 700;
+    line-height: 1.35;
+    text-decoration: none;
+    transition: background-color 160ms ease;
+}
+
+#game .feature-actions [hidden] { display: none; }
+#game .feature-actions :is(button, a):hover { background: #e1eeff; }
+#game .feature-actions :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+#game .feature-actions .game-standalone {
+    border-color: #8298b6;
+    background: #14243b;
+    color: #edf4ff;
+}
+
+#game .feature-actions .game-standalone:hover { background: #283f5b; }
+
+@media (max-width: 600px) {
+    #game .feature-cover { min-height: 0; padding-top: 112px; }
+    #game .feature-cover::before {
+        inset: 0 0 auto;
+        height: 160px;
+        background-image: linear-gradient(0deg, #101e33, #101e3310 90%), var(--cover-image);
+        background-position: center 48%;
+    }
+}
