@@ -2054,7 +2054,7 @@ html[lang='zh-CN'] .en-note {
 <div class="copy"><div lang="zh-CN" class="zh-note">
 <h3>选择听点</h3>
 <p>在顶部选择街区，轻点地图上的 A、B、C 或 D 试听。切换听点会保留当前接收时间，便于比较同一时刻的声音。打开“四点对比”查看所有曲线。拖动底部波形可跳转，点倍速切换播放速度。</p>
-<p>单指拖动地图，双指缩放。用地图旁的旋转按钮调整方向，点击 0° 恢复默认方向。点击地名展开案例列表。夜景灯光和无人机标记均为示意，不参与计算。</p>
+<p>鼠标左键或单指拖动可平移地图。按住鼠标右键左右拖动，或用双指扭转地图，可调整方向；双指捏合仍可缩放。也可使用地图旁的按钮旋转，点击 0° 恢复默认方向。点击地名展开案例列表。夜景灯光和无人机标记均为示意，不参与计算。</p>
 <h3>如何读数</h3>
 <p>曲线按接收时间绘制，每个点代表 0.5 秒内的 A 计权等效声级，最后一窗可能更短。点击最高窗声级旁的时间，跳到声音最强的时段。声源单位及参考距离未标定，数值只适合相对比较。−∞ 表示这个时间窗内没有接收到声能，例如刚起飞时声音仍在传播。</p>
 <h3>案例数据</h3>
@@ -2067,7 +2067,7 @@ html[lang='zh-CN'] .en-note {
 <div lang="en" class="en-note">
 <h3>Explore the flight</h3>
 <p>Choose a location, then tap A, B, C or D on the map to hear the flight. Switch points to listen at the same reception time. Use Compare all to overlay the curves. Drag along the waveform to seek. Tap the speed to change playback.</p>
-<p>Drag to pan and pinch to zoom. Use the rotation controls to turn the map, or select 0° to reset. Click the place name to browse the five flights. Night lighting and aircraft graphics are illustrative.</p>
+<p>Drag with the left mouse button or one finger to pan. Hold the right mouse button and drag horizontally, or twist with two fingers, to rotate. Pinch to zoom. You can also use the rotation buttons and select 0° to reset. Click the place name to browse the five flights. Night lighting and aircraft graphics are illustrative.</p>
 <h3>Reading the levels</h3>
 <p>Each sample shows the A-weighted equivalent level over 0.5 seconds of received sound. The final window can be shorter. Tap the time next to the peak value to hear that moment. A value of −∞ indicates no energy in the window, including before the sound arrives.</p>
 <p>All four points share a flight and a source. The numbers beside A–D show the equivalent levels over the whole recording. Different paths give each point its own end time. Source units and reference distance are uncalibrated. Use the results for relative comparisons only.</p>
@@ -2160,7 +2160,12 @@ class CityView {
     if (miniature) return;
     let drag;
     canvas.onpointerdown = (e) => {
-      drag = { x: e.clientX, y: e.clientY, cx: this.cx, cy: this.cy, id: e.pointerId, moved: false };
+      const rotating = e.pointerType === 'mouse' && e.button === 2;
+      if (drag || (!rotating && e.button !== 0)) return;
+      drag = {
+        x: e.clientX, y: e.clientY, cx: this.cx, cy: this.cy, id: e.pointerId,
+        rotating, rotation: this.rotation, moved: false,
+      };
       canvas.setPointerCapture(e.pointerId);
     };
     canvas.onpointermove = (e) => {
@@ -2169,19 +2174,29 @@ class CityView {
         dy = e.clientY - drag.y;
       if (!drag.moved && Math.hypot(dx, dy) < 4) return;
       drag.moved = true;
+      if (drag.rotating) {
+        this.setRotation(drag.rotation + dx * Math.PI / 360);
+        return;
+      }
       const [x, y] = this.delta(dx, dy);
       this.cx = clamp(drag.cx - x, 0, this.city.domain[0]);
       this.cy = clamp(drag.cy - y, 0, this.city.domain[1]);
       this.refresh();
     };
     canvas.onpointerup = (e) => {
-      if (drag && !drag.moved && this.picking && this.city) {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag.rotating && !drag.moved && this.picking && this.city) {
         const [x, y] = this.delta(e.offsetX - this.w / 2, e.offsetY - this.h / 2);
         onSelect([+(this.cx + x).toFixed(3), +(this.cy + y).toFixed(3), 0]);
       }
       drag = null;
     };
-    canvas.onpointercancel = () => (drag = null);
+    this.cancelDrag = () => { drag = null; };
+    const cancelPointer = (e) => {
+      if (e.pointerId === drag?.id) this.cancelDrag();
+    };
+    canvas.onpointercancel = canvas.onlostpointercapture = cancelPointer;
+    canvas.oncontextmenu = (e) => e.preventDefault();
     canvas.onwheel = (e) => {
       e.preventDefault();
       this.zoom(Math.exp(-e.deltaY * 0.0012), e.offsetX, e.offsetY);
@@ -2231,11 +2246,15 @@ class CityView {
 
   setRotation(rotation) {
     if (!this.city || !this.w || !this.h) return;
+    this.updateBearing(rotation);
+    this.refresh();
+  }
+
+  updateBearing(rotation) {
     this.rotation = Math.atan2(Math.sin(rotation), Math.cos(rotation));
     const angle = this.bearing();
     this.ca = Math.cos(angle);
     this.sa = Math.sin(angle);
-    this.refresh();
   }
 
   delta(a, b) {
@@ -2251,9 +2270,10 @@ class CityView {
       this.h / 2 + this.s * ((a * this.sa - b * this.ca) * this.cos - z * this.sin),
     ];
   }
-  zoom(f, x = this.w / 2, y = this.h / 2) {
+  zoom(f, x = this.w / 2, y = this.h / 2, { fromX = x, fromY = y, turn = 0 } = {}) {
     if (!this.city) return;
-    const a = this.delta(x - this.w / 2, y - this.h / 2);
+    const a = this.delta(fromX - this.w / 2, fromY - this.h / 2);
+    if (turn) this.updateBearing(this.rotation + turn);
     this.s = clamp(this.s * f, this.minScale * 0.75, 40);
     const b = this.delta(x - this.w / 2, y - this.h / 2);
     this.cx += a[0] - b[0];
@@ -2778,14 +2798,19 @@ class NightView extends CityView {
     const touches = new Map();
     const pair = () => {
       const [a, b] = [...touches.values()];
-      return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, gap: Math.hypot(a.x - b.x, a.y - b.y) };
+      return {
+        x: (a.x + b.x) / 2, y: (a.y + b.y) / 2,
+        gap: Math.hypot(b.x - a.x, b.y - a.y), angle: Math.atan2(b.y - a.y, b.x - a.x),
+      };
     };
-    // 双指围绕两指中心缩放；单指和鼠标沿用地图的拖动。
+    // Keep the map point under the fingers anchored through pan, zoom and twist.
     canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'touch') return;
       touches.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
-      if (touches.size === 2) {
-        canvas.onpointercancel();
-        pinch = pair();
+      canvas.setPointerCapture(e.pointerId);
+      if (touches.size >= 2) {
+        this.cancelDrag();
+        pinch = touches.size === 2 ? pair() : null;
       }
     });
     canvas.addEventListener('pointermove', (e) => {
@@ -2793,18 +2818,18 @@ class NightView extends CityView {
       touches.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
       if (!pinch || touches.size !== 2) return;
       const next = pair();
-      if (pinch.gap > 0) {
-        const [dx, dy] = this.delta(next.x - pinch.x, next.y - pinch.y);
-        this.cx -= dx;
-        this.cy -= dy;
-        this.zoom(next.gap / pinch.gap, next.x, next.y);
+      if (pinch.gap > 4 && next.gap > 4) {
+        const turn = next.angle - pinch.angle;
+        this.zoom(next.gap / pinch.gap, next.x, next.y, {
+          fromX: pinch.x, fromY: pinch.y, turn: Math.atan2(Math.sin(turn), Math.cos(turn)),
+        });
       }
       pinch = next;
     });
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
       canvas.addEventListener(type, (e) => {
-        touches.delete(e.pointerId);
-        pinch = null;
+        if (!touches.delete(e.pointerId)) return;
+        pinch = touches.size === 2 ? pair() : null;
       });
     }
   }
