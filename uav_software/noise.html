@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07111f">
-<title>声迹 · 无人机噪声地图 | LULI</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%23081828'/%3E%3Cpath d='M6 17v2m6-8v14m6-19v24m6-19v14m6-8v2' stroke='%2357f8dd' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>LULI实验室 · 无人机噪声地图</title>
+<link rel="icon" type="image/png" href="../assets/soochow-university-emblem.png">
 <style>* {
   box-sizing: border-box;
 }
@@ -143,9 +143,10 @@ header {
   gap: 10px;
   white-space: nowrap;
 }
-.brand svg {
+.brand img {
   width: 39px;
-  filter: drop-shadow(0 0 12px #38ecea2c);
+  height: auto;
+  border-radius: 50%;
 }
 .brand strong {
   font-size: 23px;
@@ -1108,7 +1109,7 @@ dialog::backdrop {
   .brand {
     gap: 7px;
   }
-  .brand svg {
+  .brand img {
     width: 32px;
   }
   .brand strong {
@@ -1794,7 +1795,7 @@ html[lang='zh-CN'] .en-note {
     height: 30px;
     width: 30px;
   }
-  .brand svg {
+  .brand img {
     width: 26px;
   }
   :root {
@@ -1915,16 +1916,42 @@ html[lang='zh-CN'] .en-note {
   }
 }
 
+.rotation-tools {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  display: flex;
+  padding: 2px;
+  border: 1px solid #37516a9c;
+  border-radius: 10px;
+  background: var(--glass);
+  box-shadow: 0 3px 10px #0002;
+}
+.rotation-tools button {
+  font-size: 19px;
+}
+.rotation-tools #rotate-reset {
+  font-size: 13px;
+}
+.rotation-tools button + button::before {
+  inset: 6px auto 6px 0;
+  border-top: 0;
+  border-left: 1px solid #273d52;
+}
+:lang(en) #places {
+  min-width: 0;
+  justify-content: flex-start;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+:lang(en) #places button { flex: 0 0 auto; }
 </style>
 </head>
 <body>
 <header>
   <div class="brand">
-    <svg viewBox="0 0 44 40" fill="none" stroke-width="4.4" stroke-linecap="round" aria-hidden="true">
-      <path stroke="#47f2dc" d="M3 19v3m7-9v14m7-21v27m7-22v18"/>
-      <path stroke="#3da9ff" d="M31 8v24m7-16v8"/>
-    </svg>
-    <strong data-en="Soundscape">声迹</strong>
+    <img src="../assets/soochow-university-emblem.png" alt="苏州大学 / Soochow University" width="39" height="39">
+    <strong data-en="LULI Lab">LULI实验室</strong>
     <span data-en="UAV Noise Map">无人机噪声地图</span>
   </div>
   <nav id="places" aria-label="切换场景"></nav>
@@ -1954,6 +1981,11 @@ html[lang='zh-CN'] .en-note {
       <button id="expand" data-tip="展开地图|Expand map"><i data-i="expand"></i></button>
     </div>
     <div class="tools">
+      <div class="rotation-tools" role="group" aria-label="地图旋转 / Map rotation">
+        <button id="rotate-left" data-tip="逆时针旋转 15°|Rotate counterclockwise 15°">↶</button>
+        <button id="rotate-right" data-tip="顺时针旋转 15°|Rotate clockwise 15°">↷</button>
+        <button id="rotate-reset" data-tip="恢复默认方向|Reset map orientation">0°</button>
+      </div>
       <button id="in" data-tip="放大|Zoom in"><i data-i="plus"></i></button>
       <button id="out" data-tip="缩小|Zoom out"><i data-i="minus"></i></button>
       <button id="fit" data-tip="回到航线|Fit flight"><i data-i="fit"></i></button>
@@ -2013,7 +2045,7 @@ html[lang='zh-CN'] .en-note {
 </main>
 <footer>
   <a id="home"><b>LULI</b><span data-en="Soochow University">苏州大学</span></a>
-  <span data-en="Relative levels: +20 dB offset · Playback: +20 dB gain with peak limiting · Uncalibrated">相对声级偏移 +20 dB · 试听增益 +20 dB（峰值限幅）· 未标定</span>
+  <span data-en="Relative sound levels · Playback volume is illustrative.">相对声级 · 试听音量仅供参考</span>
   <a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · Overture · DEM.Net · NASADEM</a>
 </footer>
 <dialog id="regions"><div class="dialog-head"><h2 data-en="Explore Suzhou">选择场景</h2><button data-close data-tip="关闭|Close"><i data-i="close"></i></button></div>
@@ -2022,7 +2054,7 @@ html[lang='zh-CN'] .en-note {
 <div class="copy"><div lang="zh-CN" class="zh-note">
 <h3>选择听点</h3>
 <p>在顶部选择街区，轻点地图上的 A、B、C 或 D 试听。切换听点会保留当前接收时间，便于比较同一时刻的声音。打开“四点对比”查看所有曲线。拖动底部波形可跳转，点倍速切换播放速度。</p>
-<p>单指拖动地图，双指缩放。点击地名展开案例列表。夜景灯光和无人机标记均为示意，不参与计算。</p>
+<p>单指拖动地图，双指缩放。用地图旁的旋转按钮调整方向，点击 0° 恢复默认方向。点击地名展开案例列表。夜景灯光和无人机标记均为示意，不参与计算。</p>
 <h3>如何读数</h3>
 <p>曲线按接收时间绘制，每个点代表 0.5 秒内的 A 计权等效声级，最后一窗可能更短。点击最高窗声级旁的时间，跳到声音最强的时段。声源单位及参考距离未标定，数值只适合相对比较。−∞ 表示这个时间窗内没有接收到声能，例如刚起飞时声音仍在传播。</p>
 <h3>案例数据</h3>
@@ -2035,13 +2067,13 @@ html[lang='zh-CN'] .en-note {
 <div lang="en" class="en-note">
 <h3>Explore the flight</h3>
 <p>Choose a location, then tap A, B, C or D on the map to hear the flight. Switch points to listen at the same reception time. Use Compare all to overlay the curves. Drag along the waveform to seek. Tap the speed to change playback.</p>
-<p>Drag to pan and pinch to zoom. Click the place name to browse the five flights. Night lighting and aircraft graphics are illustrative.</p>
+<p>Drag to pan and pinch to zoom. Use the rotation controls to turn the map, or select 0° to reset. Click the place name to browse the five flights. Night lighting and aircraft graphics are illustrative.</p>
 <h3>Reading the levels</h3>
 <p>Each sample shows the A-weighted equivalent level over 0.5 seconds of received sound. The final window can be shorter. Tap the time next to the peak value to hear that moment. A value of −∞ indicates no energy in the window, including before the sound arrives.</p>
 <p>All four points share a flight and a source. The numbers beside A–D show the equivalent levels over the whole recording. Different paths give each point its own end time. Source units and reference distance are uncalibrated. Use the results for relative comparisons only.</p>
 <h3>Simulation</h3>
 <p>Coordinates are in metres from the southwest corner, with X east, Y north and Z up. Ear height is estimated for a 1.75 m tall listener on the ground. Playback uses a common +34 dB gain and Opus compression. Downloads are decoded WAV files. Curves use the original simulation before gain and compression.</p>
-<p>The finite-order model includes direct paths, ground and wall reflections, edge diffraction and combined paths. The 304 × 1020 m Tiancizhuang site includes 121 complete buildings, excluding 13 that cross its boundary. Reflection and screening near the edges may be affected.</p>
+<p>The finite-order model includes direct paths, ground and wall reflections, edge diffraction and combined paths. The 304 × 1020 m site at Tiancizhuang Campus includes 121 complete buildings, excluding 13 that cross its boundary. Reflection and screening near the edges may be affected.</p>
 </div>
 <h3 data-en="Map credits">地图来源</h3>
 <p><span data-en="Buildings and land cover by">建筑和地表信息来自</span> © OpenStreetMap contributors、Overture Maps Foundation 和 DEM.Net ·
@@ -2123,6 +2155,7 @@ class CityView {
     this.base = document.createElement('canvas');
     this.mini = miniature;
     this.tilt = true;
+    this.rotation = 0;
     this.time = 0;
     if (miniature) return;
     let drag;
@@ -2192,6 +2225,19 @@ class CityView {
     }
     return -0.44;
   }
+  bearing() {
+    return this.angle() + this.rotation;
+  }
+
+  setRotation(rotation) {
+    if (!this.city || !this.w || !this.h) return;
+    this.rotation = Math.atan2(Math.sin(rotation), Math.cos(rotation));
+    const angle = this.bearing();
+    this.ca = Math.cos(angle);
+    this.sa = Math.sin(angle);
+    this.refresh();
+  }
+
   delta(a, b) {
     a /= this.s;
     b /= this.s * this.cos;
@@ -2221,7 +2267,7 @@ class CityView {
     if (!w || !h) return;
     this.w = w;
     this.h = h;
-    const angle = this.angle();
+    const angle = this.bearing();
     this.ca = Math.cos(angle);
     this.sa = Math.sin(angle);
     this.cos = this.tilt ? 0.64 : 1;
@@ -2926,8 +2972,9 @@ class ListeningMap extends NightView {
     this.w = w;
     this.h = h;
     this.full = false;
-    this.ca = Math.cos(this.angle());
-    this.sa = Math.sin(this.angle());
+    const angle = this.bearing();
+    this.ca = Math.cos(angle);
+    this.sa = Math.sin(angle);
     this.cos = this.tilt ? 0.66 : 1;
     this.sin = Math.sqrt(1 - this.cos * this.cos);
     const [width, depth] = this.city.domain;
@@ -3046,12 +3093,12 @@ const english = new URL(location.href).searchParams.get('lang') === 'en';
 const tr = (zh, en) => (english ? en : zh);
 const names = {
   scene: 'Suzhou Museum',
-  dushu: 'Dushu Lake',
-  yangcheng: 'Yangcheng Lake',
-  future: 'Future',
-  tiancizhuang: 'Tiancizhuang',
+  dushu: 'Dushu Lake Campus',
+  yangcheng: 'Yangcheng Lake Campus',
+  future: 'Future Campus',
+  tiancizhuang: 'Tiancizhuang Campus',
 };
-const titleOf = (d) => tr(d.title, names[d.key] + (d.key === 'scene' ? ' · Dongbei St.' : ' Campus'));
+const titleOf = (d) => tr(d.title, names[d.key] + (d.key === 'scene' ? ' · Dongbei Street' : ''));
 const labelOf = (d) => tr(d.label, names[d.key]);
 let speed = 1;
 let samplePeaks;
@@ -3540,7 +3587,7 @@ document.querySelectorAll('[data-tip]').forEach((el) => {
 });
 if (english) {
   document.documentElement.lang = 'en';
-  document.title = 'Soundscape · UAV Noise Map | LULI';
+  document.title = 'LULI Lab · UAV Noise Map';
   document.querySelectorAll('[data-en]').forEach((el) => (el.textContent = el.dataset.en));
   $('language').querySelector('span').textContent = '中文';
   $('places').setAttribute('aria-label', 'Locations');
@@ -3591,6 +3638,10 @@ $('fit').onclick = () => view.fit();
 $('all').onclick = () => view.fit(true);
 $('in').onclick = () => view.zoom(1.38);
 $('out').onclick = () => view.zoom(1 / 1.38);
+const rotationStep = Math.PI / 12;
+$('rotate-left').onclick = () => view.setRotation(view.rotation - rotationStep);
+$('rotate-right').onclick = () => view.setRotation(view.rotation + rotationStep);
+$('rotate-reset').onclick = () => view.setRotation(0);
 function openDialog(id) {
   audio.pause();
   $(id).showModal();
