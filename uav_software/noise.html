@@ -2013,7 +2013,7 @@ html[lang='zh-CN'] .en-note {
 </main>
 <footer>
   <a id="home"><b>LULI</b><span data-en="Soochow University">苏州大学</span></a>
-  <span data-en="Uncalibrated source · Playback volume is illustrative.">声源未标定，试听音量不代表实际响度。</span>
+  <span data-en="Relative levels: +20 dB offset · Playback: +20 dB gain with peak limiting · Uncalibrated">相对声级偏移 +20 dB · 试听增益 +20 dB（峰值限幅）· 未标定</span>
   <a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · Overture · DEM.Net · NASADEM</a>
 </footer>
 <dialog id="regions"><div class="dialog-head"><h2 data-en="Explore Suzhou">选择场景</h2><button data-close data-tip="关闭|Close"><i data-i="close"></i></button></div>
@@ -3023,8 +3023,22 @@ function makePins(data) {
   }
 }
 
+const LEVEL_OFFSET_DB = 20;
+const PLAYBACK_GAIN_DB = 20;
+const PLAYBACK_GAIN = 10 ** (PLAYBACK_GAIN_DB / 20);
+const LIMITER_KNEE = 0.8;
+const OUTPUT_CEILING = 0.98;
 const cases = JSON.parse($('cases').textContent);
 $('cases').remove();
+// Apply the display offset once so charts, comparisons and point labels agree.
+const offsetLevel = (value) => Number.isFinite(value) ? value + LEVEL_OFFSET_DB : value;
+for (const data of cases) {
+  for (const { result } of data.receivers) {
+    result.levels = result.levels.map(offsetLevel);
+    result.laeq = offsetLevel(result.laeq);
+    result.peak = offsetLevel(result.peak);
+  }
+}
 const audio = $('audio');
 const view = new ListeningMap($('scene'), null);
 const colors = ['#53f1d6', '#70b5ff', '#cd9bff', '#ffb361'];
@@ -3113,12 +3127,19 @@ async function recording(receiver) {
   const pcm = new Int16Array(samples.length);
   const bins = new Float32Array(1200);
   const peaks = new Float32Array(Math.ceil(samples.length / 480));
+  const headroom = OUTPUT_CEILING - LIMITER_KNEE;
   for (let i = 0; i < samples.length; i++) {
-    pcm[i] = Math.round(32767 * clamp(samples[i], -1, 1));
+    const boosted = samples[i] * PLAYBACK_GAIN;
+    const amplitude = Math.abs(boosted);
+    // Keep the requested gain below the knee and roll off louder peaks smoothly.
+    const limited = amplitude <= LIMITER_KNEE
+      ? boosted
+      : Math.sign(boosted) * (LIMITER_KNEE + headroom * Math.tanh((amplitude - LIMITER_KNEE) / headroom));
+    pcm[i] = Math.round(32767 * limited);
     const j = Math.floor((i * bins.length) / samples.length);
     const frame = Math.floor(i / 480);
-    peaks[frame] = Math.max(peaks[frame], Math.abs(samples[i]));
-    bins[j] = Math.max(bins[j], Math.abs(samples[i]));
+    peaks[frame] = Math.max(peaks[frame], Math.abs(limited));
+    bins[j] = Math.max(bins[j], Math.abs(limited));
   }
   const peak = Math.max(...bins) || 1;
   return {
