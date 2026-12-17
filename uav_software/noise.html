@@ -1942,8 +1942,10 @@ html[lang='zh-CN'] .en-note {
   min-width: 0;
   justify-content: flex-start;
   overflow-x: auto;
-  scrollbar-width: thin;
+  overflow-y: hidden;
+  scrollbar-width: none;
 }
+:lang(en) #places::-webkit-scrollbar { display: none; }
 :lang(en) #places button { flex: 0 0 auto; }
 </style>
 </head>
@@ -2029,7 +2031,7 @@ html[lang='zh-CN'] .en-note {
   <section class="player" id="player">
     <audio id="audio" playsinline preload="auto"></audio>
     <button id="play" disabled><i data-i="play"></i></button>
-    <button id="replay" data-tip="从头播放|Replay"><i data-i="replay"></i></button>
+    <button id="replay" data-tip="从头播放|Replay" disabled><i data-i="replay"></i></button>
     <time id="elapsed">0:00.0</time>
     <div class="timeline"><canvas id="wave"></canvas>
       <input id="seek" type="range" min="0" max="1" step=".001" value="0" data-tip="拖动试听|Seek" disabled>
@@ -3258,7 +3260,8 @@ async function listen(i, play) {
   $('total').textContent = clock(r.duration);
   $('seek').max = r.duration;
   $('hover').hidden = $('toast').hidden = true;
-  $('jump').disabled = $('play').disabled = $('seek').disabled = true;
+  $('jump').disabled = $('play').disabled = $('replay').disabled = $('seek').disabled = true;
+  syncPlayControl();
   $('download').removeAttribute('href');
   for (const group of ['pins', 'stations']) {
     [...$(group).children].forEach((el, k) => el.setAttribute('aria-pressed', k === i));
@@ -3275,7 +3278,8 @@ async function listen(i, play) {
     audio.currentTime = t;
     $('download').href = audio.src;
     $('download').download = titleOf(current) + tr('·听点', ' - Point ') + receiver.id + '.wav';
-    $('jump').disabled = $('play').disabled = $('seek').disabled = false;
+    $('jump').disabled = $('play').disabled = $('replay').disabled = $('seek').disabled = false;
+    syncPlayControl();
     paint(t);
     if (play && t < r.duration) startAudio();
     else if (t >= r.duration)
@@ -3525,29 +3529,56 @@ function paint(t) {
 function seek(t) {
   if (!saved || $('seek').disabled) return;
   audio.currentTime = clamp(t, 0, saved.flight.result.duration);
+  syncPlayControl();
   paint(audio.currentTime);
+}
+function audioAtEnd() {
+  return audio.ended || (Number.isFinite(audio.duration) && audio.currentTime >= audio.duration);
+}
+function syncPlayControl() {
+  const button = $('play');
+  let action = 'play';
+  let label = tr('播放', 'Play');
+  if (button.disabled) {
+    label = tr('试听暂不可用', 'Playback unavailable');
+  } else if (audioAtEnd()) {
+    action = 'replay';
+    label = tr('重新播放', 'Replay');
+  } else if (!audio.paused) {
+    action = 'pause';
+    label = tr('暂停', 'Pause');
+  } else if (audio.currentTime > 0) {
+    label = tr('继续播放', 'Resume');
+  }
+  button.innerHTML = icon(action);
+  button.title = label;
+  button.setAttribute('aria-label', label);
 }
 async function startAudio() {
   if (!audio.hasAttribute('src')) return;
   const request = change;
+  if (audioAtEnd()) seek(0);
   try {
-    await audio.play();
+    const started = audio.play();
+    syncPlayControl();
+    await started;
   } catch (e) {
     if (request === change && e.name !== 'AbortError')
       notify(tr('已选好听点，请点播放按钮试听。', 'Tap Play to start listening.'));
+  } finally {
+    if (request === change) syncPlayControl();
   }
 }
 function playback() {
   cancelAnimationFrame(playingFrame);
-  $('play').innerHTML = icon(audio.paused ? 'play' : 'pause');
-  $('play').setAttribute('aria-label', audio.paused ? tr('播放', 'Play') : tr('暂停', 'Pause'));
+  syncPlayControl();
   let last = -100;
   function tick(now) {
     if (now - last >= 32) {
       paint(audio.hasAttribute('src') ? audio.currentTime : switchingTime);
       last = now;
     }
-    if (!audio.paused) playingFrame = requestAnimationFrame(tick);
+    if (!audio.paused && !audioAtEnd()) playingFrame = requestAnimationFrame(tick);
   }
   tick(0);
 }
@@ -3559,7 +3590,13 @@ function setVolume() {
 }
 for (let k = 0; k < 29; k++) $('meter').append(document.createElement('b'));
 $('seek').oninput = (e) => seek(+e.target.value);
-$('play').onclick = () => (audio.paused ? startAudio() : audio.pause());
+$('play').onclick = () => {
+  if (audio.paused || audioAtEnd()) startAudio();
+  else {
+    audio.pause();
+    playback();
+  }
+};
 $('replay').onclick = () => {
   seek(0);
   startAudio();
@@ -3584,7 +3621,10 @@ $('mute').onclick = () => {
   audio.muted = !silent;
   setVolume();
 };
-audio.onplay = audio.onpause = audio.onended = playback;
+for (const event of ['play', 'playing', 'pause', 'ended', 'emptied', 'error']) {
+  audio.addEventListener(event, playback);
+}
+for (const event of ['loadedmetadata', 'seeked']) audio.addEventListener(event, syncPlayControl);
 audio.volume = +$('vol').value;
 setVolume();
 new ResizeObserver(() => paint(audio.hasAttribute('src') ? audio.currentTime : switchingTime)).observe(
